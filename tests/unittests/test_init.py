@@ -71,6 +71,51 @@ class TestIntercomInit(unittest.TestCase):
 
         mock_dump.assert_not_called()
 
+    @mock.patch('singer.utils.parse_args')
+    @mock.patch('tap_intercom._discover')
+    @mock.patch('tap_intercom.sync')
+    @mock.patch('tap_intercom.resolve_credentials')
+    def test_main_resolves_credentials_before_creating_client(
+        self, mock_resolve, mock_sync, mock_discover, mock_args, mock_client
+    ):
+        """OAuth or access_token credentials must be resolved before IntercomClient is built."""
+        parsed_args = Parse_Args(discover=True)
+        parsed_args.config_path = '/tmp/config.json'
+        mock_args.return_value = parsed_args
+
+        main()
+
+        mock_resolve.assert_called_once_with(parsed_args.config, '/tmp/config.json')
+        mock_client.assert_called_once()
+
+
+class TestIntercomInitOAuth(unittest.TestCase):
+    @mock.patch('tap_intercom.IntercomClient')
+    @mock.patch('singer.utils.parse_args')
+    @mock.patch('tap_intercom._discover')
+    @mock.patch('tap_intercom.oauth.exchange_code_for_token', return_value='issued-oauth-token')
+    def test_main_exchanges_oauth_code_when_access_token_missing(
+        self, mock_exchange, mock_discover, mock_args, mock_client_cls
+    ):
+        """An OAuth config with a code must resolve to access_token before discover."""
+        parsed_args = Parse_Args(discover=True)
+        parsed_args.config = {
+            'client_id': 'id',
+            'client_secret': 'secret',
+            'code': 'auth-code=',
+            'user_agent': 'test_agent',
+        }
+        mock_args.return_value = parsed_args
+        mock_client_cls.return_value.__enter__.return_value = mock.MagicMock()
+
+        main()
+
+        mock_exchange.assert_called_once()
+        self.assertEqual(parsed_args.config['access_token'], 'issued-oauth-token')
+        self.assertEqual(
+            mock_client_cls.call_args.kwargs['access_token'],
+            'issued-oauth-token')
+
 
 class TestIntercomCLIProcessExit(unittest.TestCase):
     """

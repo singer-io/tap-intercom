@@ -3,7 +3,7 @@
 from setuptools import setup, find_packages
 
 setup(name='tap-intercom',
-      version='2.3.0',
+      version='2.4.0',
       description='Singer.io tap for extracting data from the Intercom API',
       author='jeff.huth@bytecode.io',
       classifiers=['Programming Language :: Python :: 3 :: Only'],
@@ -16,6 +16,7 @@ setup(name='tap-intercom',
       entry_points='''
           [console_scripts]
           tap-intercom=tap_intercom:main
+          tap-intercom-oauth=tap_intercom.oauth:main
       ''',
       packages=find_packages(),
       package_data={

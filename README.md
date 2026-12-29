@@ -125,6 +125,57 @@ reference#list-customer-data-attributes)
 
 ## Authentication
 
+The tap supports two connection methods. Existing configs that only provide `access_token` continue to work unchanged.
+
+### Access token
+
+Use this for a private Intercom app. Create an app in the Intercom Developer Hub and copy the access token from the Authentication page.
+
+```json
+{
+    "access_token": "YOUR_API_ACCESS_TOKEN",
+    "start_date": "2019-01-01T00:00:00Z",
+    "request_timeout": 300,
+    "user_agent": "tap-intercom <api_user_email@your_company.com>"
+}
+```
+
+### OAuth
+
+Use this for a public Intercom app. Enable OAuth on the app, add an HTTPS redirect URL, and grant read access for the streams you want to extract:
+
+- Read and list users and companies
+- Read conversations
+- Read admins
+- Read tags
+
+`start_date` and `user_agent` are still required. Optional OAuth keys are `redirect_uri` and `region` (`us`, `eu`, or `au`; default `us`).
+
+```json
+{
+    "client_id": "YOUR_CLIENT_ID",
+    "client_secret": "YOUR_CLIENT_SECRET",
+    "redirect_uri": "https://your-app.example.com/callback",
+    "region": "us",
+    "start_date": "2019-01-01T00:00:00Z",
+    "request_timeout": 300,
+    "user_agent": "tap-intercom <api_user_email@your_company.com>"
+}
+```
+
+Authorize once with the helper. It prints the Intercom authorize URL, accepts the redirect URL or code, exchanges the code, and writes `access_token` to the config file:
+
+```bash
+tap-intercom-oauth --config config.json
+```
+
+After that, run the tap as usual. Discover and sync stay non-interactive. If `access_token` is already in the config, the tap uses it and does not start a new OAuth exchange.
+
+You can also put a one-time authorization `code` in the config with `client_id` and `client_secret`. On the next tap run, the code is exchanged for an `access_token`. Intercom authorization codes expire quickly, so the helper is the more reliable local setup.
+
+Intercom OAuth tokens do not expire on a fixed schedule and Intercom does not issue refresh tokens. If the token is revoked or the app is uninstalled, run `tap-intercom-oauth` again.
+
+If both `access_token` and OAuth keys are present, the tap uses `access_token`.
 
 ## Quick Start
 
