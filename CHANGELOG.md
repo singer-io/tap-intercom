@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.4.0
+  * Add Intercom OAuth authentication alongside the existing access_token config.
+  * Add `tap-intercom-oauth` helper to authorize an Intercom app and save the issued access token.
+
 ## 2.3.0
   * Adds parent-tap-stream-id field to catalog for child streams [#84](https://github.com/singer-io/tap-intercom/pull/84)
   * Exclude un-authorised streams from catalog during discovery.[#91](https://github.com/singer-io/tap-intercom/pull/91)

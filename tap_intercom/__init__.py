@@ -5,12 +5,12 @@ from singer import utils
 
 from tap_intercom.client import IntercomClient
 from tap_intercom.discover import discover as _discover
+from tap_intercom.oauth import resolve_credentials
 from tap_intercom.sync import sync
 
 LOGGER = singer.get_logger()
 
 REQUIRED_CONFIG_KEYS = [
-    'access_token',
     'start_date',
     'user_agent'
 ]
@@ -31,6 +31,13 @@ def main():
     '''
     # Parse command line arguments
     parsed_args = utils.parse_args(REQUIRED_CONFIG_KEYS)
+
+    # Resolve the current access_token config or Intercom OAuth credentials.
+    # sync() builds its own client from config['access_token'], so the token
+    # must be present on config before discover or sync runs.
+    resolve_credentials(
+        parsed_args.config,
+        getattr(parsed_args, 'config_path', None))
 
     # Use the Intercom client as a context manager which makes sure __enter__ is called to check the creds
     with IntercomClient(
